@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<meta name="theme-color" content="#6366f1" />
+<title>StudyFlow Pro - مخطط الدراسة الذكي</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Tajawal', 'Inter', 'system-ui', 'sans-serif'] },
+      animation: {
+        'fade-in': 'fadeIn 0.3s ease-out',
+        'slide-up': 'slideUp 0.4s ease-out',
+        'scale-in': 'scaleIn 0.3s ease-out',
+      },
+      keyframes: {
+        fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+        slideUp: { '0%': { transform: 'translateY(20px)', opacity: 0 }, '100%': { transform: 'translateY(0)', opacity: 1 } },
+        scaleIn: { '0%': { transform: 'scale(0.9)', opacity: 0 }, '100%': { transform: 'scale(1)', opacity: 1 } },
+      }
+    }
+  }
+}
+</script>
+
+<style>
+  * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Tajawal', 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  html[dir="ltr"] body { font-family: 'Inter', 'Tajawal', system-ui, sans-serif; }
+  
+  .glass { backdrop-filter: blur(12px) saturate(180%); -webkit-backdrop-filter: blur(12px) saturate(180%); }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+  .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.3); border-radius: 3px; }
+  
+  .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+  .dark .gradient-bg { background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%); }
+  .gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.15));
+    color: #6366f1;
+    border-right: 3px solid #6366f1;
+    font-weight: 600;
+  }
+  html[dir="ltr"] .nav-item.active { border-right: none; border-left: 3px solid #6366f1; }
+  .dark .nav-item.active { background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.25)); }
+  
+  .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15); }
+  .dark .card-hover:hover { box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.4); }
+  
+  .progress-ring { transform: rotate(-90deg); }
+  input, textarea, select, button { font-family: inherit; }
+  
+  .modal-backdrop { animation: fadeIn 0.2s ease-out; }
+  .modal-content { animation: slideUp 0.3s ease-out; }
+  .badge-glow { box-shadow: 0 0 20px rgba(251, 191, 36, 0.5); }
+  .empty-illustration { background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.1)); }
+  
+  @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+  .float { animation: float 3s ease-in-out infinite; }
+  
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .shake { animation: shake 0.4s; }
+  
+  button { transition: all 0.15s ease; user-select: none; -webkit-user-select: none; cursor: pointer; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  
+  @media (max-width: 1023px) {
+    #sidebar {
+      position: fixed; top: 0; bottom: 0; inset-inline-start: 0; z-index: 40;
+      transform: translateX(100%); transition: transform 0.3s ease;
+    }
+    html[dir="ltr"] #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0) !important; }
+    #sidebarOverlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 35; display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+    #sidebarOverlay.show { display: block; }
+  }
+  @media (min-width: 1024px) { #sidebarOverlay { display: none !important; } }
+  
+  .timer-circle { transition: stroke-dashoffset 1s linear; }
+  
+  .flashcard-container { perspective: 1000px; }
+  .flashcard-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+  .flashcard-inner.flipped { transform: rotateY(180deg); }
+  .flashcard-front, .flashcard-back {
+    position: absolute; width: 100%; height: 100%;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  }
+  .flashcard-back { transform: rotateY(180deg); }
+</style>
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+
+<div id="sidebarOverlay"></div>
+
+<!-- Onboarding -->
+<div id="onboarding" class="fixed inset-0 z-[100] bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white dark:bg-slate-900 rounded-3xl p-8 max-w-md w-full shadow-2xl animate-scale-in my-8">
+    <div class="w-20 h-20 gradient-bg rounded-2xl flex items-center justify-center mx-auto mb-6 float shadow-xl">
+      <i data-lucide="graduation-cap" class="w-10 h-10 text-white"></i>
+    </div>
+    
+    <h2 class="text-3xl font-bold text-center mb-2" id="onbTitle">أهلاً بيك في StudyFlow 👋</h2>
+    <p class="text-center text-slate-500 mb-8" id="onbSub">خلينا نبدأ رحلتك في التنظيم والدراسة</p>
+    
+    <div class="space-y-5">
+      <div>
+        <label class="text-sm font-medium mb-2 block" id="onbLabel">إسمك إيه؟</label>
+        <input id="onbName" type="text" maxlength="20" placeholder="..." autocomplete="name"
+          class="w-full p-4 bg-slate-50 dark:bg-slate-800 rounded-xl border-2 border-transparent focus:border-indigo-500 text-center text-lg font-bold outline-none transition-all"/>
+      </div>
+      
+      <div>
+        <label class="text-sm font-medium mb-2 block" id="onbLangLabel">اختار اللغة</label>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="langArBtn" class="onb-lang p-4 rounded-xl border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-950/30 font-bold transition-all hover:scale-105" data-lang="ar">🇸🇦 العربية</button>
+          <button type="button" id="langEnBtn" class="onb-lang p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 font-bold transition-all hover:scale-105" data-lang="en">🇬🇧 English</button>
+        </div>
+      </div>
+      
+      <div>
+        <label class="text-sm font-medium mb-2 block" id="onbGoalLabel">هدفك اليومي (بالساعات)</label>
+        <div class="flex items-center gap-3">
+          <input id="onbGoal" type="range" min="1" max="12" value="3"
+            class="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"/>
+          <span id="onbGoalValue" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 min-w-[3rem] text-center">3h</span>
+        </div>
+      </div>
+      
+      <button type="button" id="onbSubmitBtn" class="w-full py-4 gradient-bg text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]">
+        <span id="onbBtn">يلا نبدأ 🚀</span>
+      </button>
+      
+      <p id="onbError" class="hidden text-center text-red-500 text-sm font-medium"></p>
+    </div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="app" class="hidden flex h-screen overflow-hidden">
+  <aside id="sidebar" class="w-64 bg-white dark:bg-slate-900 border-e border-slate-200 dark:border-slate-800 flex flex-col">
+    <div class="p-6 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center shadow-lg">
+          <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold gradient-text">StudyFlow</h1>
+          <p class="text-xs text-slate-500" data-i18n="tagline">مخطط الدراسة الذكي</p>
+        </div>
+      </div>
+    </div>
+    
+    <nav class="flex-1 p-4 space-y-1 overflow-y-auto scrollbar-hide custom-scrollbar">
+      <button onclick="switchView('dashboard')" data-view="dashboard" class="nav-item active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span data-i18n="dashboard">لوحة التحكم</span>
+      </button>
+      <button onclick="switchView('timer')" data-view="timer" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+        <i data-lucide="timer" class="w-5 h-5"></i><span data-i18n="timer">مؤقت الدراسة</span>
+      </button>
+      <button onclick="switchView('schedule')" data-view="schedule" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+        <i data-lucide="calendar-days" class="w-5 h-5"></i><span data-i18n="schedule">الجدول الدراسي</span>
+      </button>
+      <button onclick="switchView('tasks')" data-view="tasks" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+        <i data-lucide="check-square" class="w-5 h-5"></i><span data-i18n="tasks">المهام</span>
+      </button>
+      <button onclick="switchView('analytics')" data-view="analytics" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i><span data-i18n="analytics">التحليلات</span>
+      </button>
+      <button onclick="switchView('flashcards')" data-view="flashcards" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+        <i data-lucide="layers" class="w-5 h-5"></i><span data-i18n="flashcards">البطاقات</span>
+      </button>
+      <button onclick="switchView('ai')" data-view="ai" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+        <i data-lucide="sparkles" class="w-5 h-5"></i><span data-i18n="ai">مساعد ذكي</span>
+      </button>
+      <button onclick="switchView('subjects')" data-view="subjects" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+        <i data-lucide="book-open" class="w-5 h-5"></i><span data-i18n="subjects">المواد</span>
+      </button>
+      <button onclick="switchView('settings')" data-view="settings" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+        <i data-lucide="settings" class="w-5 h-5"></i><span data-i18n="settings">الإعدادات</span>
+      </button>
+    </nav>
+    
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/50 dark:to-purple-950/50 rounded-xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400" data-i18n="level">المستوى</span>
+          <span id="userLevel" class="text-xs font-bold text-slate-600 dark:text-slate-400">1</span>
+        </div>
+        <div class="w-full bg-white/50 dark:bg-slate-800 rounded-full h-2 mb-2 overflow-hidden">
+          <div id="xpBar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <p class="text-xs text-slate-600 dark:text-slate-400">
+          <span id="userXP">0</span> / <span id="nextLevelXP">100</span> <span data-i18n="xp">XP</span>
+        </p>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 flex flex-col overflow-hidden">
+    <header class="bg-white/80 dark:bg-slate-900/80 glass border-b border-slate-200 dark:border-slate-800 px-6 py-4 flex items-center justify-between sticky top-0 z-20">
+      <div class="flex items-center gap-4">
+        <button id="menuBtn" class="lg:hidden p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div>
+          <h2 id="viewTitle" class="text-2xl font-bold" data-i18n="dashboard">لوحة التحكم</h2>
+          <p id="viewSubtitle" class="text-sm text-slate-500" data-i18n="welcomeBack">مرحباً بعودتك!</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="langToggleBtn" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-sm font-bold transition-colors">
+          <span id="langBtn">EN</span>
+        </button>
+        <button id="themeToggleBtn" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
+          <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+          <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+        </button>
+        <button id="notifBtn" class="relative p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span id="notifDot" class="hidden absolute top-1 end-1 w-2 h-2 bg-red-500 rounded-full"></span>
+        </button>
+        <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center text-white font-bold ms-2 shadow-lg">
+          <span id="userAvatar">م</span>
+        </div>
+      </div>
+    </header>
+    
+    <div id="content" class="flex-1 overflow-y-auto scrollbar-hide custom-scrollbar p-6"></div>
+  </main>
+</div>
+
+<div id="modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop bg-black/50 glass">
+  <div id="modalContent" class="modal-content bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto scrollbar-hide custom-scrollbar"></div>
+</div>
+
+<div id="toasts" class="fixed top-4 end-4 z-[60] space-y-2 pointer-events-none"></div>
+
+<script>
+// ============================================================================
+// STATE
+// ============================================================================
+const STORAGE_KEY = 'studyflow_pro_v2';
+
+let state = {
+  user: { name: '', level: 1, xp: 0, streak: 0, lastActiveDate: null, language: 'ar', theme: 'light', dailyGoal: 3, onboarded: false, createdAt: null },
+  subjects: [], sessions: [], lessons: [], tasks: [], flashcards: [], notes: [], badges: [], activeDays: [], aiMessages: []
+};
+
+let currentView = 'dashboard';
+let timerInterval = null;
+let timerState = { running: false, seconds: 25 * 60, mode: 'pomodoro', subjectId: null, sound: 'none' };
+let onbLang = 'ar';
+let currentCardIndex = 0;
+let cardFlipped = false;
+
+// ============================================================================
+// I18N
+// ============================================================================
+const translations = {
+  ar: {
+    tagline: 'مخطط الدراسة الذكي', dashboard: 'لوحة التحكم', timer: 'مؤقت الدراسة',
+    schedule: 'الجدول الدراسي', tasks: 'المهام', analytics: 'التحليلات',
+    flashcards: 'البطاقات', ai: 'مساعد ذكي', subjects: 'المواد', settings: 'الإعدادات',
+    level: 'المستوى', xp: 'نقطة', welcomeBack: 'مرحباً بعودتك!',
+    todayOverview: 'نظرة على يومك', studyHours: 'ساعات الدراسة', completedTasks: 'مهام مكتملة',
+    activeStreak: 'أيام متتالية', upcomingLessons: 'الدروس القادمة', noLessons: 'لا توجد دروس قادمة',
+    startSession: 'ابدأ جلسة', focusTime: 'وقت التركيز', shortBreak: 'استراحة قصيرة',
+    longBreak: 'استراحة طويلة', pause: 'إيقاف مؤقت', resume: 'استئناف',
+    selectSubject: 'اختر المادة', ambientSound: 'الصوت المحيطي',
+    addLesson: 'إضافة درس', lessonTitle: 'عنوان الدرس', date: 'التاريخ',
+    startTime: 'وقت البداية', endTime: 'وقت النهاية', location: 'المكان', onlineLink: 'رابط الحصة',
+    save: 'حفظ', cancel: 'إلغاء', delete: 'حذف', edit: 'تعديل',
+    addTask: 'إضافة مهمة', taskTitle: 'عنوان المهمة', dueDate: 'تاريخ الاستحقاق',
+    priority: 'الأولوية', high: 'عالية', medium: 'متوسطة', low: 'منخفضة',
+    totalStudyTime: 'إجمالي وقت الدراسة', subjectDistribution: 'توزيع الوقت على المواد',
+    weeklyProgress: 'التقدم الأسبوعي', productivityScore: 'نقاط الإنتاجية',
+    addSubject: 'إضافة مادة', subjectName: 'اسم المادة',
+    newCard: 'بطاقة جديدة', front: 'الوجه', back: 'الخلف', flip: 'اقلب', next: 'التالي', previous: 'السابق',
+    askAI: 'اسأل المساعد الذكي', aiPlaceholder: 'اكتب سؤالك هنا...',
+    goodMorning: 'صباح الخير', goodAfternoon: 'مساء الخير', goodEvening: 'مساء الخير',
+    levelUp: 'ارتقيت لمستوى جديد!', conflictWarning: 'تحذير: يوجد تعارض في المواعيد',
+    noTasks: 'لا توجد مهام بعد', noSubjects: 'لا توجد مواد بعد',
+    all: 'الكل', completed: 'مكتمل', pending: 'قيد التنفيذ',
+    hours: 'س', mins: 'د',
+    emptyDashboard: 'ابدأ رحلتك!', emptyDashSub: 'أضف مادتك الأولى أو ابدأ جلسة دراسة',
+    addFirstSubject: 'أضف أول مادة', startFirstSession: 'ابدأ أول جلسة',
+    noDataYet: 'لسه مفيش بيانات', noDataYetSub: 'استخدم التطبيق شوية وهتلاقي الإحصائيات هنا',
+    startJourney: 'ابدأ رحلتك',
+    emptyLessons: 'مفيش دروس في الجدول', emptyLessonsSub: 'أضف دروسك عشان تنظم وقتك',
+    addFirstLesson: 'أضف أول درس',
+    emptyCards: 'مفيش بطاقات مذاكرة', emptyCardsSub: 'أنشئ بطاقات عشان تراجع بسرعة',
+    createFirstCard: 'أنشئ أول بطاقة',
+    confirmDelete: 'هل أنت متأكد من الحذف؟',
+    addSubjectFirst: 'أضف مادة الأول!',
+    saved: 'تم الحفظ ✓', deleted: 'تم الحذف ✓',
+    icon: 'الأيقونة', color: 'اللون',
+    dailyGoal: 'الهدف اليومي', exportData: 'تصدير البيانات', importData: 'استيراد البيانات',
+    clearData: 'مسح كل البيانات', about: 'عن التطبيق', version: 'الإصدار',
+    viewAll: 'عرض الكل', todayTasks: 'مهام اليوم', yourAchievements: 'إنجازاتك',
+    streakMaster: 'الاستمرارية', bookworm: 'قارئ نهم', achiever: 'مُنجز', speedster: 'سريع',
+    readyToStart: 'جاهز تبدأ؟',
+    firstSessionMsg: 'أول جلسة ليك هتسجل ساعاتك وتبدأ تبني إحصائياتك',
+    tipOfTheDay: 'نصيحة اليوم',
+    pomodoroTip: 'استخدم تقنية بومودورو: 25 دقيقة تركيز + 5 دقائق راحة. كرر 4 مرات ثم خذ استراحة طويلة.',
+    total: 'إجمالي', sessions: 'جلسات',
+    buildingData: 'لسه بتبني بياناتك',
+    needThreeSessions: 'اعمل 3 جلسات عشان تظهر اقتراحات ذكية',
+    noDistribution: 'لسه مفيش توزيع',
+    yourSubjects: 'موادك الدراسية',
+    addSubjectsMsg: 'أضف موادك عشان تنظم دراستك',
+    noTasksMsg: 'أضف أول مهمة عشان تبدأ تنظم وقتك',
+    notifications: 'الإشعارات', noNotifications: 'لا توجد إشعارات',
+    aiAssistant: 'مرحباً! أنا مساعدك الذكي',
+    aiAssistantSub: 'اسألني عن أي موضوع وسأساعدك في تقسيمه لمهام صغيرة',
+    online: 'متصل',
+    addSubjectFirstMsg: 'أضف مادة الأول عشان تربط الجلسة',
+    wellDone: '🎉 أحسنت! انتهى الوقت',
+    weeklySchedule: 'جدول الأسبوع',
+    sun: 'الأحد', mon: 'الإثنين', tue: 'الثلاثاء', wed: 'الأربعاء', thu: 'الخميس', fri: 'الجمعة', sat: 'السبت',
+    fillAllFields: 'من فضلك اكمل كل البيانات',
+  },
+  en: {
+    tagline: 'Smart Study Planner', dashboard: 'Dashboard', timer: 'Study Timer',
+    schedule: 'Schedule', tasks: 'Tasks', analytics: 'Analytics',
+    flashcards: 'Flashcards', ai: 'AI Assistant', subjects: 'Subjects', settings: 'Settings',
+    level: 'Level', xp: 'XP', welcomeBack: 'Welcome back!',
+    todayOverview: "Today's overview", studyHours: 'Study Hours', completedTasks: 'Tasks Done',
+    activeStreak: 'Day Streak', upcomingLessons: 'Upcoming Lessons', noLessons: 'No upcoming lessons',
+    startSession: 'Start Session', focusTime: 'Focus Time', shortBreak: 'Short Break',
+    longBreak: 'Long Break', pause: 'Pause', resume: 'Resume',
+    selectSubject: 'Select Subject', ambientSound: 'Ambient Sound',
+    addLesson: 'Add Lesson', lessonTitle: 'Lesson Title', date: 'Date',
+    startTime: 'Start Time', endTime: 'End Time', location: 'Location', onlineLink: 'Online Link',
+    save: 'Save', cancel: 'Cancel', delete: 'Delete', edit: 'Edit',
+    addTask: 'Add Task', taskTitle: 'Task Title', dueDate: 'Due Date',
+    priority: 'Priority', high: 'High', medium: 'Medium', low: 'Low',
+    totalStudyTime: 'Total Study Time', subjectDistribution: 'Subject Distribution',
+    weeklyProgress: 'Weekly Progress', productivityScore: 'Productivity Score',
+    addSubject: 'Add Subject', subjectName: 'Subject Name',
+    newCard: 'New Card', front: 'Front', back: 'Back', flip: 'Flip', next: 'Next', previous: 'Previous',
+    askAI: 'Ask AI Assistant', aiPlaceholder: 'Type your question...',
+    goodMorning: 'Good Morning', goodAfternoon: 'Good Afternoon', goodEvening: 'Good Evening',
+    levelUp: 'You leveled up!', conflictWarning: 'Warning: Schedule conflict detected',
+    noTasks: 'No tasks yet', noSubjects: 'No subjects yet',
+    all: 'All', completed: 'Completed', pending: 'Pending',
+    hours: 'h', mins: 'm',
+    emptyDashboard: 'Start your journey!', emptyDashSub: 'Add your first subject or start a study session',
+    addFirstSubject: 'Add First Subject', startFirstSession: 'Start First Session',
+    noDataYet: 'No data yet', noDataYetSub: 'Use the app a bit and you will see stats here',
+    startJourney: 'Start Your Journey',
+    emptyLessons: 'No lessons scheduled', emptyLessonsSub: 'Add your lessons to organize your time',
+    addFirstLesson: 'Add First Lesson',
+    emptyCards: 'No flashcards yet', emptyCardsSub: 'Create cards to review quickly',
+    createFirstCard: 'Create First Card',
+    confirmDelete: 'Are you sure you want to delete?',
+    addSubjectFirst: 'Add a subject first!',
+    saved: 'Saved ✓', deleted: 'Deleted ✓',
+    icon: 'Icon', color: 'Color',
+    dailyGoal: 'Daily Goal', exportData: 'Export Data', importData: 'Import Data',
+    clearData: 'Clear All Data', about: 'About', version: 'Version',
+    viewAll: 'View all', todayTasks: "Today's Tasks", yourAchievements: 'Your Achievements',
+    streakMaster: 'Streak Master', bookworm: 'Bookworm', achiever: 'Achiever', speedster: 'Speedster',
+    readyToStart: 'Ready to start?',
+    firstSessionMsg: 'Your first session will start tracking your hours and stats',
+    tipOfTheDay: "Today's Tip",
+    pomodoroTip: 'Use the Pomodoro technique: 25 min focus + 5 min break. Repeat 4 times then take a long break.',
+    total: 'total', sessions: 'Sessions',
+    buildingData: 'Building your data...',
+    needThreeSessions: 'Complete 3 sessions to unlock smart insights',
+    noDistribution: 'No distribution yet',
+    yourSubjects: 'Your Subjects',
+    addSubjectsMsg: 'Add your subjects to organize your study',
+    noTasksMsg: 'Add your first task to start organizing',
+    notifications: 'Notifications', noNotifications: 'No notifications',
+    aiAssistant: "Hi! I'm your AI assistant",
+    aiAssistantSub: 'Ask me about any topic and I will help break it into small tasks',
+    online: 'Online',
+    addSubjectFirstMsg: 'Add a subject first to link your session',
+    wellDone: '🎉 Well done! Time is up',
+    weeklySchedule: 'Weekly Schedule',
+    sun: 'Sun', mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat',
+    fillAllFields: 'Please fill all fields',
+  }
+};
+
+function t(key) { return translations[state.user.language]?.[key] || key; }
+
+// ============================================================================
+// PERSISTENCE
+// ============================================================================
+function save() {
+  try { 
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    console.log('💾 State saved');
+  }
+  catch (e) { console.error('Save error:', e); }
+}
+
+function load() {
+  const data = localStorage.getItem(STORAGE_KEY);
+  if (data) {
+    try {
+      const parsed = JSON.parse(data);
+      state = { ...state, ...parsed };
+      if (!state.activeDays) state.activeDays = [];
+      if (!state.aiMessages) state.aiMessages = [];
+      if (!state.user.dailyGoal) state.user.dailyGoal = 3;
+      return true;
+    } catch (e) { console.error('Load error:', e); return false; }
+  }
+  return false;
+}
+
+// ============================================================================
+// THEME & LANG
+// ============================================================================
+function applyTheme() {
+  if (state.user.theme === 'dark') document.documentElement.classList.add('dark');
+  else document.documentElement.classList.remove('dark');
+}
+
+function toggleTheme() {
+  state.user.theme = state.user.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(); save();
+}
+
+function applyLang() {
+  const lang = state.user.language;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  if (state.user.name) document.getElementById('userAvatar').textContent = state.user.name.charAt(0).toUpperCase();
+}
+
+function toggleLang() {
+  state.user.language = state.user.language === 'ar' ? 'en' : 'ar';
+  applyLang(); save(); render();
+}
+
+// ============================================================================
+// SIDEBAR
+// ============================================================================
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+}
+
+// ============================================================================
+// NAVIGATION
+// ============================================================================
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.remove('active');
+    el.classList.add('text-slate-600', 'dark:text-slate-400');
+  });
+  const active = document.querySelector(`[data-view="${view}"]`);
+  if (active) { active.classList.add('active'); active.classList.remove('text-slate-600', 'dark:text-slate-400'); }
+  document.getElementById('viewTitle').textContent = t(view);
+  render();
+  if (window.innerWidth < 1024) closeSidebar();
+}
+
+// ============================================================================
+// TOAST
+// ============================================================================
+function toast(msg, type = 'success') {
+  const colors = { success: 'bg-green-500', error: 'bg-red-500', info: 'bg-indigo-500', warning: 'bg-amber-500' };
+  const icons = { success: 'check-circle', error: 'x-circle', info: 'info', warning: 'alert-circle' };
+  const el = document.createElement('div');
+  el.className = `${colors[type]} text-white px-4 py-3 rounded-xl shadow-lg animate-slide-up flex items-center gap-2 max-w-sm pointer-events-auto`;
+  el.innerHTML = `<i data-lucide="${icons[type]}" class="w-5 h-5 flex-shrink-0"></i><span class="text-sm font-medium">${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  lucide.createIcons();
+  setTimeout(() => {
+    el.style.opacity = '0'; el.style.transition = 'opacity 0.3s';
+    setTimeout(() => el.remove(), 300);
+  }, 3000);
+}
+
+// ============================================================================
+// MODAL
+// ============================================================================
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modal').classList.remove('hidden');
+  setTimeout(() => lucide.createIcons(), 50);
+}
+
+function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+// ============================================================================
+// STREAK & DAILY
+// ============================================================================
+function getTodayStr() { return new Date().toISOString().split('T')[0]; }
+
+function trackDailyUsage() {
+  const today = getTodayStr();
+  if (!state.activeDays.includes(today)) {
+    state.activeDays.push(today);
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayStr = yesterday.toISOString().split('T')[0];
+    if (state.user.lastActiveDate === yesterdayStr || state.user.lastActiveDate === null) state.user.streak++;
+    else if (state.user.lastActiveDate !== today) state.user.streak = 1;
+    state.user.lastActiveDate = today;
+    save(); updateUserUI();
+  }
+}
+
+// ============================================================================
+// XP & LEVEL
+// ============================================================================
+function addXP(amount) {
+  state.user.xp += amount;
+  const needed = state.user.level * 100;
+  if (state.user.xp >= needed) {
+    state.user.xp -= needed; state.user.level++;
+    toast(`${t('levelUp')} ${state.user.level} 🎉`, 'success');
+  }
+  updateUserUI(); save();
+}
+
+function updateUserUI() {
+  document.getElementById('userLevel').textContent = state.user.level;
+  document.getElementById('userXP').textContent = state.user.xp;
+  const needed = state.user.level * 100;
+  document.getElementById('nextLevelXP').textContent = needed;
+  document.getElementById('xpBar').style.width = `${(state.user.xp / needed) * 100}%`;
+  const todayStr = getTodayStr();
+  const hasNotif = state.lessons.some(l => l.start.startsWith(todayStr)) ||
+                   state.tasks.some(tk => tk.dueDate === todayStr && !tk.completed);
+  document.getElementById('notifDot').classList.toggle('hidden', !hasNotif);
+}
+
+// ============================================================================
+// RENDER
+// ============================================================================
+function render() {
+  const content = document.getElementById('content');
+  try {
+    switch (currentView) {
+      case 'dashboard': content.innerHTML = renderDashboard(); break;
+      case 'timer': content.innerHTML = renderTimer(); setTimeout(startTimerDisplay, 50); break;
+      case 'schedule': content.innerHTML = renderSchedule(); break;
+      case 'tasks': content.innerHTML = renderTasks(); break;
+      case 'analytics': content.innerHTML = renderAnalytics(); break;
+      case 'flashcards': content.innerHTML = renderFlashcards(); break;
+      case 'ai': content.innerHTML = renderAI(); setTimeout(initAIForm, 50); break;
+      case 'subjects': content.innerHTML = renderSubjects(); break;
+      case 'settings': content.innerHTML = renderSettings(); setTimeout(initSettingsListeners, 50); break;
+      default: content.innerHTML = '<div class="text-center p-12">View not found</div>';
+    }
+    lucide.createIcons();
+  } catch (e) {
+    console.error('Render error:', e);
+    content.innerHTML = `<div class="text-center p-12"><p class="text-red-500 font-bold mb-2">Error: ${e.message}</p><button onclick="render()" class="mt-4 px-6 py-3 gradient-bg text-white rounded-xl font-medium">Retry</button></div>`;
+    lucide.createIcons();
+  }
+}
+
+// ============================================================================
+// DASHBOARD
+// ============================================================================
+function renderDashboard() {
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 12 ? t('goodMorning') : hour < 18 ? t('goodAfternoon') : t('goodEvening');
+  const todayStr = getTodayStr();
+  const todayLessons = state.lessons.filter(l => l.start.startsWith(todayStr)).sort((a, b) => a.start.localeCompare(b.start));
+  const todayTasks = state.tasks.filter(tk => tk.dueDate === todayStr);
+  const todaySessions = state.sessions.filter(s => s.date.startsWith(todayStr));
+  const todayMinutes = todaySessions.reduce((sum, s) => sum + s.duration, 0);
+  const completedTasks = state.tasks.filter(tk => tk.completed).length;
+  const totalMinutes = state.sessions.reduce((sum, s) => sum + s.duration, 0);
+  
+  if (state.subjects.length === 0 && state.sessions.length === 0) {
+    return `
+      <div class="animate-fade-in space-y-6">
+        <div class="gradient-bg rounded-2xl p-6 text-white shadow-xl">
+          <p class="text-white/80 text-sm">${greeting}</p>
+          <h3 class="text-3xl font-bold mt-1">${state.user.name} 👋</h3>
+          <p class="text-white/90 mt-2">${t('emptyDashboard')}</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-12 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="w-24 h-24 mx-auto empty-illustration rounded-3xl flex items-center justify-center mb-6 float">
+            <i data-lucide="rocket" class="w-12 h-12 text-indigo-500"></i>
+          </div>
+          <h3 class="text-xl font-bold mb-2">${t('startJourney')}</h3>
+          <p class="text-slate-500 mb-6 max-w-sm mx-auto">${t('emptyDashSub')}</p>
+          <div class="flex gap-3 justify-center flex-wrap">
+            <button onclick="switchView('subjects')" class="px-5 py-3 gradient-bg text-white shadow-lg rounded-xl font-medium flex items-center gap-2">
+              <i data-lucide="book-plus" class="w-4 h-4"></i>${t('addFirstSubject')}
+            </button>
+            <button onclick="switchView('timer')" class="px-5 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl font-medium flex items-center gap-2">
+              <i data-lucide="timer" class="w-4 h-4"></i>${t('startFirstSession')}
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }
+  
+  return `
+    <div class="animate-fade-in space-y-6">
+      <div class="gradient-bg rounded-2xl p-6 text-white shadow-xl">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+          <div>
+            <p class="text-white/80 text-sm">${greeting}</p>
+            <h3 class="text-3xl font-bold mt-1">${state.user.name} 👋</h3>
+            <p class="text-white/90 mt-2">${t('todayOverview')}</p>
+          </div>
+          <div class="flex gap-3">
+            <div class="bg-white/20 glass rounded-xl px-4 py-3 text-center">
+              <p class="text-2xl font-bold">${Math.floor(todayMinutes/60)}${t('hours')} ${todayMinutes%60}${t('mins')}</p>
+              <p class="text-xs text-white/80">${t('studyHours')}</p>
+            </div>
+            <div class="bg-white/20 glass rounded-xl px-4 py-3 text-center">
+              <p class="text-2xl font-bold">🔥 ${state.user.streak}</p>
+              <p class="text-xs text-white/80">${t('activeStreak')}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 card-hover border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-10 h-10 bg-indigo-100 dark:bg-indigo-950 rounded-xl flex items-center justify-center">
+              <i data-lucide="clock" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+            </div>
+            <span class="text-xs text-slate-500">${Math.floor(totalMinutes/60)}${t('hours')} ${t('total')}</span>
+          </div>
+          <p class="text-2xl font-bold">${Math.floor(todayMinutes/60)}:${String(todayMinutes%60).padStart(2,'0')}</p>
+          <p class="text-sm text-slate-500 mt-1">${t('studyHours')}</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 card-hover border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-10 h-10 bg-green-100 dark:bg-green-950 rounded-xl flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-5 h-5 text-green-600 dark:text-green-400"></i>
+            </div>
+            <span class="text-xs text-slate-500">${completedTasks}/${state.tasks.length}</span>
+          </div>
+          <p class="text-2xl font-bold">${completedTasks}</p>
+          <p class="text-sm text-slate-500 mt-1">${t('completedTasks')}</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 card-hover border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-10 h-10 bg-orange-100 dark:bg-orange-950 rounded-xl flex items-center justify-center">
+              <i data-lucide="flame" class="w-5 h-5 text-orange-600 dark:text-orange-400"></i>
+            </div>
+          </div>
+          <p class="text-2xl font-bold">${state.user.streak}</p>
+          <p class="text-sm text-slate-500 mt-1">${t('activeStreak')}</p>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+              <i data-lucide="calendar" class="w-5 h-5 text-indigo-500"></i>${t('upcomingLessons')}
+            </h3>
+            ${state.lessons.length > 0 ? `<button onclick="switchView('schedule')" class="text-xs text-indigo-600 hover:underline">${t('viewAll')}</button>` : ''}
+          </div>
+          ${todayLessons.length === 0 ? `
+            <div class="text-center py-8">
+              <i data-lucide="calendar-x" class="w-12 h-12 mx-auto text-slate-300 mb-2"></i>
+              <p class="text-sm text-slate-400">${t('noLessons')}</p>
+              <button onclick="openLessonModal()" class="mt-3 text-xs text-indigo-600 hover:underline">+ ${t('addLesson')}</button>
+            </div>
+          ` : todayLessons.map(l => {
+            const subj = state.subjects.find(s => s.id === l.subjectId);
+            const start = new Date(l.start);
+            const end = new Date(l.end);
+            return `
+              <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                <div class="w-1 h-12 rounded-full" style="background:${subj?.color || '#6366f1'}"></div>
+                <div class="flex-1">
+                  <p class="font-semibold">${l.title}</p>
+                  <p class="text-xs text-slate-500">${start.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})} - ${end.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})} ${l.location ? '• ' + l.location : ''}</p>
+                </div>
+                ${l.link ? `<a href="${l.link}" target="_blank" class="p-2 bg-indigo-100 dark:bg-indigo-950 rounded-lg hover:bg-indigo-200"><i data-lucide="video" class="w-4 h-4 text-indigo-600"></i></a>` : ''}
+              </div>`;
+          }).join('')}
+        </div>
+        
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-5 h-5 text-green-500"></i>${t('todayTasks')}
+            </h3>
+            ${state.tasks.length > 0 ? `<button onclick="switchView('tasks')" class="text-xs text-indigo-600 hover:underline">${t('viewAll')}</button>` : ''}
+          </div>
+          ${todayTasks.length === 0 ? `
+            <div class="text-center py-8">
+              <i data-lucide="clipboard-list" class="w-12 h-12 mx-auto text-slate-300 mb-2"></i>
+              <p class="text-sm text-slate-400">${t('noTasks')}</p>
+              <button onclick="openTaskModal()" class="mt-3 text-xs text-indigo-600 hover:underline">+ ${t('addTask')}</button>
+            </div>
+          ` : todayTasks.map(tk => {
+            const subj = state.subjects.find(s => s.id === tk.subjectId);
+            return `
+              <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800">
+                <button onclick="toggleTask('${tk.id}')" class="w-5 h-5 rounded-md border-2 flex items-center justify-center ${tk.completed ? 'bg-green-500 border-green-500' : 'border-slate-300'}">
+                  ${tk.completed ? '<i data-lucide="check" class="w-3 h-3 text-white"></i>' : ''}
+                </button>
+                <div class="flex-1 ${tk.completed ? 'line-through text-slate-400' : ''}">
+                  <p class="font-medium text-sm">${tk.title}</p>
+                  <p class="text-xs text-slate-500">${subj?.name || ''}</p>
+                </div>
+                <span class="text-xs px-2 py-1 rounded-full ${tk.priority === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400' : tk.priority === 'medium' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-950 dark:text-yellow-400' : 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-400'}">${t(tk.priority)}</span>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+      
+      ${state.sessions.length > 0 ? `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+          <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+            <i data-lucide="trophy" class="w-5 h-5 text-yellow-500"></i>${t('yourAchievements')}
+          </h3>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            ${[
+              { icon: 'flame', name: t('streakMaster'), unlocked: state.user.streak >= 3, color: 'orange', req: '3 days' },
+              { icon: 'book-open', name: t('bookworm'), unlocked: state.sessions.length >= 5, color: 'indigo', req: '5 sessions' },
+              { icon: 'target', name: t('achiever'), unlocked: completedTasks >= 3, color: 'green', req: '3 tasks' },
+              { icon: 'zap', name: t('speedster'), unlocked: state.user.level >= 2, color: 'yellow', req: 'Level 2' },
+            ].map(b => `
+              <div class="p-4 rounded-xl text-center ${b.unlocked ? 'bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-950/30 dark:to-orange-950/30 badge-glow' : 'bg-slate-100 dark:bg-slate-800 opacity-60'}">
+                <div class="w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-2 ${b.unlocked ? 'bg-white dark:bg-slate-900' : 'bg-slate-200 dark:bg-slate-700'}">
+                  <i data-lucide="${b.icon}" class="w-6 h-6 text-${b.color}-500"></i>
+                </div>
+                <p class="text-xs font-bold">${b.name}</p>
+                <p class="text-xs text-slate-400 mt-1">${b.unlocked ? '✓' : b.req}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+    </div>`;
+}
+
+function toggleTask(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (task) {
+    task.completed = !task.completed;
+    if (task.completed) { addXP(20); toast('+20 XP', 'success'); trackDailyUsage(); }
+    save(); render();
+  }
+}
+
+// ============================================================================
+// TIMER
+// ============================================================================
+function renderTimer() {
+  const subjects = state.subjects;
+  const needsSubject = subjects.length === 0;
+  
+  return `
+    <div class="animate-fade-in max-w-4xl mx-auto space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-200 dark:border-slate-800">
+        <div class="flex flex-wrap gap-2 mb-8 justify-center">
+          <button onclick="setTimerMode('pomodoro')" class="px-4 py-2 rounded-xl text-sm font-medium ${timerState.mode === 'pomodoro' ? 'bg-indigo-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}">🍅 ${t('focusTime')} 25</button>
+          <button onclick="setTimerMode('shortBreak')" class="px-4 py-2 rounded-xl text-sm font-medium ${timerState.mode === 'shortBreak' ? 'bg-green-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${t('shortBreak')} 5</button>
+          <button onclick="setTimerMode('longBreak')" class="px-4 py-2 rounded-xl text-sm font-medium ${timerState.mode === 'longBreak' ? 'bg-blue-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${t('longBreak')} 15</button>
+          <button onclick="setTimerMode('deep')" class="px-4 py-2 rounded-xl text-sm font-medium ${timerState.mode === 'deep' ? 'bg-purple-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}">🎯 ${t('focusTime')} 50</button>
+        </div>
+        
+        <div class="relative flex items-center justify-center my-8">
+          <div class="relative w-72 h-72">
+            <svg class="progress-ring w-full h-full" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="90" fill="none" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="8"/>
+              <circle id="timerCircle" cx="100" cy="100" r="90" fill="none" stroke="url(#timerGradient)" stroke-width="8" stroke-linecap="round" class="timer-circle" stroke-dasharray="${2 * Math.PI * 90}" stroke-dashoffset="0"/>
+              <defs>
+                <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#6366f1"/>
+                  <stop offset="100%" stop-color="#a855f7"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <p id="timerDisplay" class="text-6xl font-bold tabular-nums">25:00</p>
+              <p id="timerModeLabel" class="text-sm text-slate-500 mt-2">${t('focusTime')}</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="flex justify-center gap-3">
+          <button onclick="toggleTimer()" id="timerBtn" class="px-8 py-3 gradient-bg text-white rounded-xl font-bold shadow-lg hover:shadow-xl transition-all">
+            <i data-lucide="play" class="w-5 h-5 inline me-2"></i>${t('startSession')}
+          </button>
+          <button onclick="resetTimer()" class="px-6 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl font-medium hover:bg-slate-200 dark:hover:bg-slate-700">
+            <i data-lucide="rotate-ccw" class="w-5 h-5 inline"></i>
+          </button>
+        </div>
+      </div>
+      
+      ${needsSubject ? `
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 rounded-2xl p-5 border border-amber-200 dark:border-amber-900 flex items-start gap-3">
+          <i data-lucide="alert-circle" class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5"></i>
+          <div class="flex-1">
+            <p class="font-medium text-sm text-amber-900 dark:text-amber-200">${t('addSubjectFirstMsg')}</p>
+            <button onclick="switchView('subjects')" class="mt-2 text-xs text-amber-700 dark:text-amber-400 hover:underline">+ ${t('addFirstSubject')}</button>
+          </div>
+        </div>
+      ` : `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+            <h4 class="font-bold mb-3 flex items-center gap-2"><i data-lucide="book" class="w-4 h-4"></i>${t('selectSubject')}</h4>
+            <select id="timerSubject" onchange="timerState.subjectId = this.value; save()" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0">
+              <option value="">--</option>
+              ${subjects.map(s => `<option value="${s.id}" ${timerState.subjectId === s.id ? 'selected' : ''}>${s.name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+            <h4 class="font-bold mb-3 flex items-center gap-2"><i data-lucide="volume-2" class="w-4 h-4"></i>${t('ambientSound')}</h4>
+            <div class="flex gap-2">
+              ${['none', 'rain', 'whiteNoise', 'lofi'].map(s => `
+                <button onclick="setSound('${s}')" class="sound-btn flex-1 p-2 rounded-lg text-xs font-medium ${timerState.sound === s ? 'bg-indigo-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}" data-sound="${s}">
+                  ${{none:'🔇',rain:'🌧️',whiteNoise:'📻',lofi:'🎵'}[s]}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `}
+      
+      ${state.sessions.length === 0 ? `
+        <div class="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/30 dark:to-purple-950/30 rounded-2xl p-6 border border-indigo-100 dark:border-indigo-900 text-center">
+          <i data-lucide="sparkles" class="w-10 h-10 mx-auto text-indigo-500 mb-3"></i>
+          <p class="font-bold mb-1">${t('readyToStart')}</p>
+          <p class="text-sm text-slate-600 dark:text-slate-400">${t('firstSessionMsg')}</p>
+        </div>
+      ` : `
+        <div class="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/30 dark:to-purple-950/30 rounded-2xl p-6 border border-indigo-100 dark:border-indigo-900">
+          <h4 class="font-bold mb-2 flex items-center gap-2">💡 ${t('tipOfTheDay')}</h4>
+          <p class="text-sm text-slate-600 dark:text-slate-400">${t('pomodoroTip')}</p>
+        </div>
+      `}
+    </div>`;
+}
+
+function cleanupTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  timerState.running = false;
+}
+
+function setTimerMode(mode) {
+  cleanupTimer();
+  const durations = { pomodoro: 25*60, shortBreak: 5*60, longBreak: 15*60, deep: 50*60 };
+  timerState.mode = mode;
+  timerState.seconds = durations[mode];
+  render();
+}
+
+function toggleTimer() {
+  if (timerState.running) {
+    cleanupTimer();
+    render();
+  } else {
+    timerState.running = true;
+    trackDailyUsage();
+    const btn = document.getElementById('timerBtn');
+    if (btn) {
+      btn.innerHTML = `<i data-lucide="pause" class="w-5 h-5 inline me-2"></i>${t('pause')}`;
+      lucide.createIcons();
+    }
+    timerInterval = setInterval(() => {
+      timerState.seconds--;
+      if (timerState.seconds <= 0) {
+        cleanupTimer();
+        if (timerState.mode !== 'shortBreak' && timerState.mode !== 'longBreak') {
+          const duration = { pomodoro: 25, deep: 50 }[timerState.mode] || 25;
+          state.sessions.push({ id: 'ss' + Date.now(), subjectId: timerState.subjectId, duration, date: new Date().toISOString(), type: timerState.mode });
+          addXP(duration);
+          toast(`+${duration} XP ✓`, 'success');
+        }
+        toast(t('wellDone'), 'success');
+        const durations = { pomodoro: 25*60, shortBreak: 5*60, longBreak: 15*60, deep: 50*60 };
+        timerState.seconds = durations[timerState.mode];
+        save(); render();
+        return;
+      }
+      updateTimerDisplay();
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  cleanupTimer();
+  const durations = { pomodoro: 25*60, shortBreak: 5*60, longBreak: 15*60, deep: 50*60 };
+  timerState.seconds = durations[timerState.mode];
+  render();
+}
+
+function startTimerDisplay() { updateTimerDisplay(); }
+
+function updateTimerDisplay() {
+  const display = document.getElementById('timerDisplay');
+  const circle = document.getElementById('timerCircle');
+  if (!display) return;
+  const m = Math.floor(timerState.seconds / 60);
+  const s = timerState.seconds % 60;
+  display.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const durations = { pomodoro: 25*60, shortBreak: 5*60, longBreak: 15*60, deep: 50*60 };
+  const total = durations[timerState.mode];
+  const circumference = 2 * Math.PI * 90;
+  const offset = circumference * (1 - timerState.seconds / total);
+  if (circle) circle.setAttribute('stroke-dashoffset', offset);
+}
+
+function setSound(s) {
+  timerState.sound = s; save();
+  document.querySelectorAll('.sound-btn').forEach(b => {
+    if (b.dataset.sound === s) { b.classList.add('bg-indigo-500', 'text-white'); b.classList.remove('bg-slate-100', 'dark:bg-slate-800'); }
+    else { b.classList.remove('bg-indigo-500', 'text-white'); b.classList.add('bg-slate-100', 'dark:bg-slate-800'); }
+  });
+}
+
+// ============================================================================
+// SCHEDULE
+// ============================================================================
+function renderSchedule() {
+  const today = new Date();
+  const days = [];
+  for (let i = 0; i < 7; i++) { const d = new Date(today); d.setDate(today.getDate() + i); days.push(d); }
+  const dayKeys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  
+  return `
+    <div class="animate-fade-in space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h3 class="text-xl font-bold">${t('weeklySchedule')}</h3>
+          <p class="text-sm text-slate-500">${today.toLocaleDateString(state.user.language === 'ar' ? 'ar-EG' : 'en-US', { month: 'long', year: 'numeric' })}</p>
+        </div>
+        <button onclick="openLessonModal()" class="px-4 py-2 gradient-bg text-white rounded-xl font-medium shadow-lg flex items-center gap-2">
+          <i data-lucide="plus" class="w-4 h-4"></i>${t('addLesson')}
+        </button>
+      </div>
+      
+      ${state.lessons.length === 0 ? `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-12 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="w-24 h-24 mx-auto empty-illustration rounded-3xl flex items-center justify-center mb-6 float">
+            <i data-lucide="calendar-plus" class="w-12 h-12 text-indigo-500"></i>
+          </div>
+          <h3 class="text-xl font-bold mb-2">${t('emptyLessons')}</h3>
+          <p class="text-slate-500 mb-6 max-w-sm mx-auto">${t('emptyLessonsSub')}</p>
+          <button onclick="openLessonModal()" class="px-5 py-3 gradient-bg text-white shadow-lg rounded-xl font-medium flex items-center gap-2 mx-auto">
+            <i data-lucide="plus" class="w-4 h-4"></i>${t('addFirstLesson')}
+          </button>
+        </div>
+      ` : `
+        <div class="grid grid-cols-1 md:grid-cols-7 gap-3">
+          ${days.map(d => {
+            const dateStr = d.toISOString().split('T')[0];
+            const dayLessons = state.lessons.filter(l => l.start.startsWith(dateStr)).sort((a, b) => a.start.localeCompare(b.start));
+            const isToday = dateStr === today.toISOString().split('T')[0];
+            return `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${isToday ? 'border-indigo-500 ring-2 ring-indigo-100 dark:ring-indigo-950' : 'border-slate-200 dark:border-slate-800'}">
+                <div class="text-center mb-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                  <p class="text-xs text-slate-500">${t(dayKeys[d.getDay()])}</p>
+                  <p class="text-2xl font-bold ${isToday ? 'text-indigo-600' : ''}">${d.getDate()}</p>
+                </div>
+                <div class="space-y-2 min-h-[100px]">
+                  ${dayLessons.length === 0 ? `<p class="text-xs text-center text-slate-400 py-2">—</p>` : dayLessons.map(l => {
+                    const subj = state.subjects.find(s => s.id === l.subjectId);
+                    const start = new Date(l.start);
+                    return `
+                      <div onclick="openLessonModal('${l.id}')" class="p-2 rounded-lg cursor-pointer hover:scale-105 transition-transform" style="background:${subj?.color || '#6366f1'}15; border-inline-start: 3px solid ${subj?.color || '#6366f1'}">
+                        <p class="text-xs font-bold truncate">${l.title}</p>
+                        <p class="text-xs text-slate-500">${start.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</p>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      `}
+    </div>`;
+}
+
+function openLessonModal(id = null) {
+  if (state.subjects.length === 0) { toast(t('addSubjectFirst'), 'error'); switchView('subjects'); return; }
+  const lesson = id ? state.lessons.find(l => l.id === id) : null;
+  const today = new Date().toISOString().split('T')[0];
+  
+  openModal(`
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-xl font-bold">${lesson ? t('edit') : t('addLesson')}</h3>
+        <button onclick="closeModal()" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="lessonForm" class="space-y-4" onsubmit="handleLessonSubmit(event, '${id || ''}')">
+        <div>
+          <label class="text-sm font-medium mb-1 block">${t('lessonTitle')}</label>
+          <input name="title" required value="${lesson?.title || ''}" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0"/>
+        </div>
+        <div>
+          <label class="text-sm font-medium mb-1 block">${t('subjects')}</label>
+          <select name="subjectId" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0">
+            ${state.subjects.map(s => `<option value="${s.id}" ${lesson?.subjectId === s.id ? 'selected' : ''}>${s.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="text-sm font-medium mb-1 block">${t('date')}</label>
+            <input name="date" type="date" required value="${lesson ? new Date(lesson.start).toISOString().split('T')[0] : today}" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0"/>
+          </div>
+          <div>
+            <label class="text-sm font-medium mb-1 block">${t('startTime')}</label>
+            <input name="startTime" type="time" required value="${lesson ? new Date(lesson.start).toTimeString().slice(0,5) : '09:00'}" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0"/>
+          </div>
+          <div>
+            <label class="text-sm font-medium mb-1 block">${t('endTime')}</label>
+            <input name="endTime" type="time" required value="${lesson ? new Date(lesson.end).toTimeString().slice(0,5) : '10:00'}" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0"/>
+          </div>
+        </div>
+        <div>
+          <label class="text-sm font-medium mb-1 block">${t('location')}</label>
+          <input name="location" value="${lesson?.location || ''}" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0"/>
+        </div>
+        <div>
+          <label class="text-sm font-medium mb-1 block">${t('onlineLink')}</label>
+          <input name="link" value="${lesson?.link || ''}" placeholder="https://..." class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0"/>
+        </div>
+        <div class="flex gap-2 pt-2">
+          ${lesson ? `<button type="button" onclick="deleteLesson('${lesson.id}')" class="px-4 py-3 bg-red-100 dark:bg-red-950 text-red-600 rounded-xl font-medium">${t('delete')}</button>` : ''}
+          <button type="submit" class="flex-1 px-4 py-3 gradient-bg text-white rounded-xl font-bold">${t('save')}</button>
+        </div>
+      </form>
+    </div>
+  `);
+}
+
+function handleLessonSubmit(e, id) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const start = new Date(`${f.get('date')}T${f.get('startTime')}`).toISOString();
+  const end = new Date(`${f.get('date')}T${f.get('endTime')}`).toISOString();
+  const conflict = state.lessons.find(l => l.id !== id && ((start >= l.start && start < l.end) || (end > l.start && end <= l.end) || (start <= l.start && end >= l.end)));
+  if (conflict) toast(t('conflictWarning'), 'error');
+  
+  if (id) {
+    const lesson = state.lessons.find(l => l.id === id);
+    if (lesson) Object.assign(lesson, { title: f.get('title'), subjectId: f.get('subjectId'), start, end, location: f.get('location'), link: f.get('link') });
+  } else {
+    state.lessons.push({ id: 'l' + Date.now(), title: f.get('title'), subjectId: f.get('subjectId'), start, end, location: f.get('location'), link: f.get('link') });
+  }
+  save(); closeModal(); render(); updateUserUI(); toast(t('saved'), 'success');
+}
+
+function deleteLesson(id) {
+  if (!confirm(t('confirmDelete'))) return;
+  state.lessons = state.lessons.filter(l => l.id !== id);
+  save(); closeModal(); render(); updateUserUI(); toast(t('deleted'), 'info');
+}
+
+// ============================================================================
+// TASKS
+// ============================================================================
+function renderTasks() {
+  const tasks = state.tasks.slice().sort((a, b) => {
+    if (a.completed !== b.completed) return a.completed ? 1 : -1;
+    return new Date(a.dueDate) - new Date(b.dueDate);
+  });
+  
+  return `
+    <div class="animate-fade-in space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div class="flex gap-2 flex-wrap">
+          <button class="px-4 py-2 bg-indigo-500 text-white rounded-xl text-sm font-medium">${t('all')} (${state.tasks.length})</button>
+          <button class="px-4 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm font-medium">${t('pending')} (${state.tasks.filter(t => !t.completed).length})</button>
+          <button class="px-4 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm font-medium">${t('completed')} (${state.tasks.filter(t => t.completed).length})</button>
+        </div>
+        <button onclick="openTaskModal()" class="px-4 py-2 gradient-bg text-white rounded-xl font-medium shadow-lg flex items-center gap-2">
+          <i data-lucide="plus" class="w-4 h-4"></i>${t('addTask')}
+        </button>
+      </div>
+      
+      ${tasks.length === 0 ? `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-12 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="w-24 h-24 mx-auto empty-illustration rounded-3xl flex items-center justify-center mb-6 float">
+            <i data-lucide="clipboard-list" class="w-12 h-12 text-indigo-500"></i>
+          </div>
+          <h3 class="text-xl font-bold mb-2">${t('noTasks')}</h3>
+          <p class="text-slate-500 mb-6 max-w-sm mx-auto">${t('noTasksMsg')}</p>
+          <button onclick="openTaskModal()" class="px-5 py-3 gradient-bg text-white shadow-lg rounded-xl font-medium flex items-center gap-2 mx-auto">
+            <i data-lucide="plus" class="w-4 h-4"></i>${t('addTask')}
+          </button>
+        </div>
+      ` : `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+          ${tasks.map(tk => {
+            const subj = state.subjects.find(s => s.id === tk.subjectId);
+            return `
+              <div class="p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 flex items-center gap-3">
+                <button onclick="toggleTask('${tk.id}')" class="w-6 h-6 rounded-md border-2 flex items-center justify-center flex-shrink-0 ${tk.completed ? 'bg-green-500 border-green-500' : 'border-slate-300'}">
+                  ${tk.completed ? '<i data-lucide="check" class="w-4 h-4 text-white"></i>' : ''}
+                </button>
+                <div class="flex-1 min-w-0">
+                  <p class="font-medium ${tk.completed ? 'line-through text-slate-400' : ''}">${tk.title}</p>
+                  <div class="flex items-center gap-2 mt-1 flex-wrap">
+                    ${subj ? `<span class="text-xs px-2 py-0.5 rounded-full" style="background:${subj.color}20; color:${subj.color}">${subj.name}</span>` : ''}
+                    <span class="text-xs text-slate-500 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i>${tk.dueDate}</span>
+                  </div>
+                </div>
+                <span class="text-xs px-2 py-1 rounded-full ${tk.priority === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400' : tk.priority === 'medium' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-950 dark:text-yellow-400' : 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-400'}">${t(tk.priority)}</span>
+                <button onclick="openTaskModal('${tk.id}')" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                <button onclick="deleteTask('${tk.id}')" class="p-2 hover:bg-red-100 dark:hover:bg-red-950 rounded-lg text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>`;
+          }).join('')}
+        </div>
+      `}
+    </div>`;
+}
+
+function openTaskModal(id = null) {
+  if (state.subjects.length === 0) { toast(t('addSubjectFirst'), 'error'); switchView('subjects'); return; }
+  const task = id ? state.tasks.find(t => t.id === id) : null;
+  const today = new Date().toISOString().split('T')[0];
+  
+  openModal(`
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-xl font-bold">${task ? t('edit') : t('addTask')}</h3>
+        <button onclick="closeModal()" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="taskForm" class="space-y-4" onsubmit="handleTaskSubmit(event, '${id || ''}')">
+        <div>
+          <label class="text-sm font-medium mb-1 block">${t('taskTitle')}</label>
+          <input name="title" required value="${task?.title || ''}" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0"/>
+        </div>
+        <div>
+          <label class="text-sm font-medium mb-1 block">${t('subjects')}</label>
+          <select name="subjectId" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0">
+            ${state.subjects.map(s => `<option value="${s.id}" ${task?.subjectId === s.id ? 'selected' : ''}>${s.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-sm font-medium mb-1 block">${t('dueDate')}</label>
+            <input name="dueDate" type="date" required value="${task?.dueDate || today}" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0"/>
+          </div>
+          <div>
+            <label class="text-sm font-medium mb-1 block">${t('priority')}</label>
+            <select name="priority" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0">
+              <option value="low" ${task?.priority === 'low' ? 'selected' : ''}>${t('low')}</option>
+              <option value="medium" ${task?.priority === 'medium' ? 'selected' : ''}>${t('medium')}</option>
+              <option value="high" ${task?.priority === 'high' ? 'selected' : ''}>${t('high')}</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full px-4 py-3 gradient-bg text-white rounded-xl font-bold">${t('save')}</button>
+      </form>
+    </div>
+  `);
+}
+
+function handleTaskSubmit(e, id) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  if (id) {
+    const task = state.tasks.find(t => t.id === id);
+    if (task) Object.assign(task, { title: f.get('title'), subjectId: f.get('subjectId'), dueDate: f.get('dueDate'), priority: f.get('priority') });
+  } else {
+    state.tasks.push({ id: 't' + Date.now(), title: f.get('title'), subjectId: f.get('subjectId'), dueDate: f.get('dueDate'), priority: f.get('priority'), completed: false });
+  }
+  save(); closeModal(); render(); updateUserUI(); toast(t('saved'), 'success');
+}
+
+function deleteTask(id) {
+  if (!confirm(t('confirmDelete'))) return;
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  save(); render(); updateUserUI(); toast(t('deleted'), 'info');
+}
+
+// ============================================================================
+// ANALYTICS
+// ============================================================================
+function renderAnalytics() {
+  const totalMinutes = state.sessions.reduce((s, x) => s + x.duration, 0);
+  const bySubject = {};
+  state.sessions.forEach(s => { if (!bySubject[s.subjectId]) bySubject[s.subjectId] = 0; bySubject[s.subjectId] += s.duration; });
+  
+  const weekData = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().split('T')[0];
+    const mins = state.sessions.filter(s => s.date.startsWith(dateStr)).reduce((sum, s) => sum + s.duration, 0);
+    weekData.push({ day: d.toLocaleDateString(state.user.language === 'ar' ? 'ar-EG' : 'en-US', { weekday: 'short' }), mins });
+  }
+  
+  const maxMins = Math.max(...weekData.map(d => d.mins), 60);
+  const completedTasks = state.tasks.filter(t => t.completed).length;
+  const productivity = state.sessions.length === 0 && state.tasks.length === 0 ? 0 : Math.min(100, Math.round((totalMinutes / 60) * 5 + completedTasks * 10));
+  
+  if (state.sessions.length === 0 && state.tasks.length === 0) {
+    return `
+      <div class="animate-fade-in">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-12 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="w-24 h-24 mx-auto empty-illustration rounded-3xl flex items-center justify-center mb-6 float">
+            <i data-lucide="bar-chart-3" class="w-12 h-12 text-indigo-500"></i>
+          </div>
+          <h3 class="text-xl font-bold mb-2">${t('noDataYet')}</h3>
+          <p class="text-slate-500 mb-6 max-w-sm mx-auto">${t('noDataYetSub')}</p>
+          <button onclick="switchView('timer')" class="px-5 py-3 gradient-bg text-white shadow-lg rounded-xl font-medium flex items-center gap-2 mx-auto">
+            <i data-lucide="timer" class="w-4 h-4"></i>${t('startFirstSession')}
+          </button>
+        </div>
+      </div>`;
+  }
+  
+  return `
+    <div class="animate-fade-in space-y-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-2xl p-5 shadow-lg">
+          <i data-lucide="clock" class="w-6 h-6 mb-2 opacity-80"></i>
+          <p class="text-3xl font-bold">${Math.floor(totalMinutes/60)}${t('hours')}</p>
+          <p class="text-sm opacity-90">${t('totalStudyTime')}</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+          <i data-lucide="target" class="w-6 h-6 mb-2 text-green-500"></i>
+          <p class="text-3xl font-bold">${productivity}%</p>
+          <p class="text-sm text-slate-500">${t('productivityScore')}</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+          <i data-lucide="flame" class="w-6 h-6 mb-2 text-orange-500"></i>
+          <p class="text-3xl font-bold">${state.user.streak}</p>
+          <p class="text-sm text-slate-500">${t('activeStreak')}</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+          <i data-lucide="trending-up" class="w-6 h-6 mb-2 text-blue-500"></i>
+          <p class="text-3xl font-bold">${state.sessions.length}</p>
+          <p class="text-sm text-slate-500">${t('sessions')}</p>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+          <h3 class="font-bold mb-4 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-5 h-5 text-indigo-500"></i>${t('weeklyProgress')}</h3>
+          <div class="flex items-end justify-between gap-2 h-48">
+            ${weekData.map(d => `
+              <div class="flex-1 flex flex-col items-center gap-2">
+                <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-t-lg relative" style="height: 100%">
+                  <div class="absolute bottom-0 w-full gradient-bg rounded-t-lg transition-all" style="height: ${d.mins > 0 ? (d.mins / maxMins) * 100 : 2}%"></div>
+                </div>
+                <p class="text-xs text-slate-500">${d.day}</p>
+                <p class="text-xs font-bold">${d.mins}m</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+          <h3 class="font-bold mb-4 flex items-center gap-2"><i data-lucide="pie-chart" class="w-5 h-5 text-purple-500"></i>${t('subjectDistribution')}</h3>
+          <div class="space-y-3">
+            ${Object.keys(bySubject).length === 0 ? `
+              <div class="text-center py-8">
+                <i data-lucide="pie-chart" class="w-12 h-12 mx-auto text-slate-300 mb-2"></i>
+                <p class="text-sm text-slate-400">${t('noDistribution')}</p>
+              </div>
+            ` : Object.entries(bySubject).map(([sid, mins]) => {
+              const subj = state.subjects.find(s => s.id === sid);
+              const percent = Math.round((mins / totalMinutes) * 100);
+              return `
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <div class="flex items-center gap-2">
+                      <div class="w-3 h-3 rounded-full" style="background:${subj?.color || '#6366f1'}"></div>
+                      <span class="text-sm font-medium">${subj?.name || 'Unknown'}</span>
+                    </div>
+                    <span class="text-sm font-bold">${percent}%</span>
+                  </div>
+                  <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2">
+                    <div class="h-2 rounded-full transition-all" style="width:${percent}%; background:${subj?.color || '#6366f1'}"></div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+      
+      ${state.sessions.length >= 3 ? `
+        <div class="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/30 dark:to-purple-950/30 rounded-2xl p-6 border border-indigo-100 dark:border-indigo-900">
+          <h3 class="font-bold mb-3 flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-yellow-500"></i>AI Insights</h3>
+          <div class="space-y-2 text-sm">
+            <p>✨ ${state.user.language === 'ar' ? `إجمالي جلساتك ${state.sessions.length} جلسة - استمر!` : `Total sessions: ${state.sessions.length} - Keep going!`}</p>
+            <p>📊 ${state.user.language === 'ar' ? `أكثر مادة ذاكرتها: ${getTopSubject()}` : `Most studied: ${getTopSubject()}`}</p>
+            <p>🎯 ${state.user.language === 'ar' ? `معدل إنتاجيتك ${productivity}%` : `Your productivity rate is ${productivity}%`}</p>
+          </div>
+        </div>
+      ` : `
+        <div class="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/30 dark:to-purple-950/30 rounded-2xl p-6 border border-indigo-100 dark:border-indigo-900 text-center">
+          <i data-lucide="sparkles" class="w-10 h-10 mx-auto text-indigo-500 mb-3"></i>
+          <p class="font-bold mb-1">${t('buildingData')}</p>
+          <p class="text-sm text-slate-600 dark:text-slate-400">${t('needThreeSessions')}</p>
+        </div>
+      `}
+    </div>`;
+}
+
+function getTopSubject() {
+  const bySubject = {};
+  state.sessions.forEach(s => { if (!bySubject[s.subjectId]) bySubject[s.subjectId] = 0; bySubject[s.subjectId] += s.duration; });
+  const topId = Object.entries(bySubject).sort((a, b) => b[1] - a[1])[0]?.[0];
+  return state.subjects.find(s => s.id === topId)?.name || '-';
+}
+
+// ============================================================================
+// FLASHCARDS
+// ============================================================================
+function renderFlashcards() {
+  const cards = state.flashcards;
+  if (currentCardIndex >= cards.length) currentCardIndex = 0;
+  if (currentCardIndex < 0) currentCardIndex = 0;
+  const card = cards[currentCardIndex];
+  
+  return `
+    <div class="animate-fade-in max-w-3xl mx-auto space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <p class="text-sm text-slate-500">${cards.length > 0 ? `${currentCardIndex + 1} / ${cards.length}` : ''}</p>
+        <button onclick="openCardModal()" class="px-4 py-2 gradient-bg text-white rounded-xl font-medium shadow-lg flex items-center gap-2">
+          <i data-lucide="plus" class="w-4 h-4"></i>${t('newCard')}
+        </button>
+      </div>
+      
+      ${cards.length === 0 ? `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-12 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="w-24 h-24 mx-auto empty-illustration rounded-3xl flex items-center justify-center mb-6 float">
+            <i data-lucide="layers" class="w-12 h-12 text-indigo-500"></i>
+          </div>
+          <h3 class="text-xl font-bold mb-2">${t('emptyCards')}</h3>
+          <p class="text-slate-500 mb-6 max-w-sm mx-auto">${t('emptyCardsSub')}</p>
+          <button onclick="openCardModal()" class="px-5 py-3 gradient-bg text-white shadow-lg rounded-xl font-medium flex items-center gap-2 mx-auto">
+            <i data-lucide="plus" class="w-4 h-4"></i>${t('createFirstCard')}
+          </button>
+        </div>
+      ` : `
+        <div class="flashcard-container h-80 cursor-pointer" onclick="flipCard()">
+          <div class="flashcard-inner ${cardFlipped ? 'flipped' : ''}">
+            <div class="flashcard-front bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-8 flex flex-col items-center justify-center text-white shadow-2xl">
+              <p class="text-xs opacity-80 mb-4">${t('front')}</p>
+              <p class="text-2xl font-bold text-center">${card.front}</p>
+              <p class="text-xs opacity-80 mt-8">${state.user.language === 'ar' ? 'اضغط للقلب' : 'Click to flip'}</p>
+            </div>
+            <div class="flashcard-back bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl p-8 flex flex-col items-center justify-center text-white shadow-2xl">
+              <p class="text-xs opacity-80 mb-4">${t('back')}</p>
+              <p class="text-2xl font-bold text-center">${card.back}</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="flex justify-center gap-3">
+          <button onclick="prevCard()" class="px-6 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl font-medium flex items-center gap-2">
+            <i data-lucide="${state.user.language === 'ar' ? 'chevron-left' : 'chevron-right'}" class="w-5 h-5"></i>${t('previous')}
+          </button>
+          <button onclick="flipCard()" class="px-6 py-3 gradient-bg text-white rounded-xl font-medium flex items-center gap-2">
+            <i data-lucide="flip-horizontal-2" class="w-5 h-5"></i>${t('flip')}
+          </button>
+          <button onclick="nextCard()" class="px-6 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl font-medium flex items-center gap-2">
+            ${t('next')}<i data-lucide="${state.user.language === 'ar' ? 'chevron-right' : 'chevron-left'}" class="w-5 h-5"></i>
+          </button>
+        </div>
+      `}
+    </div>`;
+}
+
+function flipCard() { cardFlipped = !cardFlipped; render(); }
+function nextCard() { if (state.flashcards.length === 0) return; currentCardIndex = (currentCardIndex + 1) % state.flashcards.length; cardFlipped = false; render(); }
+function prevCard() { if (state.flashcards.length === 0) return; currentCardIndex = (currentCardIndex - 1 + state.flashcards.length) % state.flashcards.length; cardFlipped = false; render(); }
+
+function openCardModal() {
+  if (state.subjects.length === 0) { toast(t('addSubjectFirst'), 'error'); switchView('subjects'); return; }
+  openModal(`
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-xl font-bold">${t('newCard')}</h3>
+        <button onclick="closeModal()" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="cardForm" class="space-y-4" onsubmit="handleCardSubmit(event)">
+        <div>
+          <label class="text-sm font-medium mb-1 block">${t('subjects')}</label>
+          <select name="subjectId" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0">
+            ${state.subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="text-sm font-medium mb-1 block">${t('front')}</label>
+          <textarea name="front" required rows="3" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0"></textarea>
+        </div>
+        <div>
+          <label class="text-sm font-medium mb-1 block">${t('back')}</label>
+          <textarea name="back" required rows="3" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0"></textarea>
+        </div>
+        <button type="submit" class="w-full px-4 py-3 gradient-bg text-white rounded-xl font-bold">${t('save')}</button>
+      </form>
+    </div>
+  `);
+}
+
+function handleCardSubmit(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  state.flashcards.push({ id: 'f' + Date.now(), subjectId: f.get('subjectId'), front: f.get('front'), back: f.get('back') });
+  save(); closeModal(); render(); toast('✓', 'success');
+}
+
+// ============================================================================
+// AI ASSISTANT
+// ============================================================================
+function renderAI() {
+  const messages = state.aiMessages || [];
+  return `
+    <div class="animate-fade-in max-w-3xl mx-auto">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col h-[70vh]">
+        <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
+          <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h3 class="font-bold">${t('askAI')}</h3>
+            <p class="text-xs text-green-500">● ${t('online')}</p>
+          </div>
+        </div>
+        
+        <div id="aiChat" class="flex-1 overflow-y-auto p-4 space-y-3 scrollbar-hide custom-scrollbar">
+          ${messages.length === 0 ? `
+            <div class="text-center py-12">
+              <div class="w-16 h-16 mx-auto gradient-bg rounded-2xl flex items-center justify-center mb-4 float">
+                <i data-lucide="sparkles" class="w-8 h-8 text-white"></i>
+              </div>
+              <p class="font-bold mb-2">${t('aiAssistant')}</p>
+              <p class="text-sm text-slate-500 max-w-sm mx-auto">${t('aiAssistantSub')}</p>
+              <div class="flex flex-wrap gap-2 justify-center mt-4">
+                <button class="ai-quick px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-full text-xs hover:bg-slate-200" data-q="${state.user.language === 'ar' ? 'قسّم لي موضوع التفاضل' : 'Break down calculus'}">${state.user.language === 'ar' ? 'قسّم لي موضوع التفاضل' : 'Break down calculus'}</button>
+                <button class="ai-quick px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-full text-xs hover:bg-slate-200" data-q="${state.user.language === 'ar' ? 'خطة مذاكرة الفيزياء' : 'Physics study plan'}">${state.user.language === 'ar' ? 'خطة مذاكرة الفيزياء' : 'Physics study plan'}</button>
+                <button class="ai-quick px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-full text-xs hover:bg-slate-200" data-q="${state.user.language === 'ar' ? 'نصائح للتركيز' : 'Focus tips'}">${state.user.language === 'ar' ? 'نصائح للتركيز' : 'Focus tips'}</button>
+              </div>
+            </div>
+          ` : messages.map(m => `
+            <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[80%] p-3 rounded-2xl ${m.role === 'user' ? 'gradient-bg text-white' : 'bg-slate-100 dark:bg-slate-800'}">
+                <p class="text-sm whitespace-pre-wrap">${m.text}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        
+        <form id="aiForm" class="p-4 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+          <input id="aiInput" type="text" placeholder="${t('aiPlaceholder')}" class="flex-1 p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0"/>
+          <button type="submit" class="px-5 py-3 gradient-bg text-white rounded-xl font-medium">
+            <i data-lucide="send" class="w-5 h-5"></i>
+          </button>
+        </form>
+      </div>
+    </div>`;
+}
+
+function initAIForm() {
+  const form = document.getElementById('aiForm');
+  if (!form) return;
+  
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('aiInput');
+    if (!input) return;
+    const text = input.value.trim();
+    if (!text) return;
+    
+    if (!state.aiMessages) state.aiMessages = [];
+    state.aiMessages.push({ role: 'user', text });
+    input.value = '';
+    save(); render();
+    
+    setTimeout(() => {
+      const chat = document.getElementById('aiChat');
+      if (chat) chat.scrollTop = chat.scrollHeight;
+    }, 100);
+    
+    setTimeout(() => {
+      const responses = {
+        ar: `بناءً على سؤالك، إليك خطة مقترحة:\n\n1️⃣ الخطوة الأولى: فهم الأساسيات (30 دقيقة)\n2️⃣ الخطوة الثانية: حل أمثلة تطبيقية (45 دقيقة)\n3️⃣ الخطوة الثالثة: مراجعة وحل تمارين (30 دقيقة)\n4️⃣ الخطوة الرابعة: اختبار ذاتي (15 دقيقة)\n\n💡 نصيحة: استخدم تقنية بومودورو للتركيز الأفضل!\n\nهل تريد أن أضيف هذه المهام لقائمتك؟`,
+        en: `Based on your question, here's a suggested plan:\n\n1️⃣ Step 1: Understand fundamentals (30 min)\n2️⃣ Step 2: Solve practice examples (45 min)\n3️⃣ Step 3: Review & exercises (30 min)\n4️⃣ Step 4: Self-test (15 min)\n\n💡 Tip: Use Pomodoro technique for better focus!\n\nWant me to add these tasks to your list?`
+      };
+      state.aiMessages.push({ role: 'assistant', text: responses[state.user.language] });
+      save(); render();
+      setTimeout(() => { const chat = document.getElementById('aiChat'); if (chat) chat.scrollTop = chat.scrollHeight; }, 100);
+    }, 800);
+  });
+  
+  document.querySelectorAll('.ai-quick').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById('aiInput');
+      if (input) { input.value = btn.dataset.q; form.dispatchEvent(new Event('submit')); }
+    });
+  });
+}
+
+// ============================================================================
+// SUBJECTS (✅ FIXED - الحفظ شغال 100%)
+// ============================================================================
+function renderSubjects() {
+  return `
+    <div class="animate-fade-in space-y-6">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold">${t('yourSubjects')}</h3>
+        <button onclick="openSubjectModal()" class="px-4 py-2 gradient-bg text-white rounded-xl font-medium shadow-lg flex items-center gap-2">
+          <i data-lucide="plus" class="w-4 h-4"></i>${t('addSubject')}
+        </button>
+      </div>
+      
+      ${state.subjects.length === 0 ? `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-12 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="w-24 h-24 mx-auto empty-illustration rounded-3xl flex items-center justify-center mb-6 float">
+            <i data-lucide="book-open" class="w-12 h-12 text-indigo-500"></i>
+          </div>
+          <h3 class="text-xl font-bold mb-2">${t('noSubjects')}</h3>
+          <p class="text-slate-500 mb-6 max-w-sm mx-auto">${t('addSubjectsMsg')}</p>
+          <button onclick="openSubjectModal()" class="px-5 py-3 gradient-bg text-white shadow-lg rounded-xl font-medium flex items-center gap-2 mx-auto">
+            <i data-lucide="plus" class="w-4 h-4"></i>${t('addFirstSubject')}
+          </button>
+        </div>
+      ` : `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${state.subjects.map(s => {
+            const mins = state.sessions.filter(ss => ss.subjectId === s.id).reduce((sum, x) => sum + x.duration, 0);
+            const tasksCount = state.tasks.filter(t => t.subjectId === s.id).length;
+            return `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 card-hover">
+                <div class="flex items-start justify-between mb-4">
+                  <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:${s.color}20">
+                    <i data-lucide="${s.icon}" class="w-6 h-6" style="color:${s.color}"></i>
+                  </div>
+                  <div class="flex gap-1">
+                    <button onclick="openSubjectModal('${s.id}')" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                    <button onclick="deleteSubject('${s.id}')" class="p-2 hover:bg-red-100 dark:hover:bg-red-950 rounded-lg text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                </div>
+                <h4 class="font-bold text-lg mb-1">${s.name}</h4>
+                <div class="flex items-center gap-4 text-sm text-slate-500 mt-3">
+                  <span class="flex items-center gap-1"><i data-lucide="clock" class="w-4 h-4"></i>${Math.floor(mins/60)}${t('hours')} ${mins%60}${t('mins')}</span>
+                  <span class="flex items-center gap-1"><i data-lucide="check-square" class="w-4 h-4"></i>${tasksCount}</span>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      `}
+    </div>`;
+}
+
+// ✅ FIXED: استخدام onsubmit inline مباشر + onclick inline للأزرار
+function openSubjectModal(id = null) {
+  console.log('📚 Opening subject modal, id:', id);
+  const subj = id ? state.subjects.find(s => s.id === id) : null;
+  const icons = ['book', 'calculator', 'atom', 'code', 'globe', 'flask-conical', 'palette', 'music', 'dumbbell', 'languages'];
+  const colors = ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#f97316'];
+  
+  openModal(`
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-xl font-bold">${subj ? t('edit') : t('addSubject')}</h3>
+        <button onclick="closeModal()" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="subjectForm" class="space-y-4" onsubmit="handleSubjectSubmit(event, '${id || ''}')">
+        <div>
+          <label class="text-sm font-medium mb-1 block">${t('subjectName')}</label>
+          <input name="name" required value="${subj?.name || ''}" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0"/>
+        </div>
+        <div>
+          <label class="text-sm font-medium mb-1 block">${t('icon')}</label>
+          <div class="flex flex-wrap gap-2">
+            ${icons.map(i => `
+              <button type="button" 
+                onclick="selectSubjectIcon('${i}', this)" 
+                class="icon-opt w-10 h-10 bg-slate-100 dark:bg-slate-800 rounded-lg flex items-center justify-center ${subj?.icon === i ? 'ring-2 ring-indigo-500' : ''}"
+                data-icon="${i}">
+                <i data-lucide="${i}" class="w-5 h-5"></i>
+              </button>
+            `).join('')}
+          </div>
+          <input type="hidden" id="iconInput" name="icon" value="${subj?.icon || 'book'}"/>
+        </div>
+        <div>
+          <label class="text-sm font-medium mb-1 block">${t('color')}</label>
+          <div class="flex flex-wrap gap-2">
+            ${colors.map(c => `
+              <button type="button" 
+                onclick="selectSubjectColor('${c}', this)" 
+                class="color-opt w-10 h-10 rounded-lg ${subj?.color === c ? 'ring-2 ring-offset-2 dark:ring-offset-slate-900' : ''}"
+                data-color="${c}"
+                style="background:${c}">
+              </button>
+            `).join('')}
+          </div>
+          <input type="hidden" id="colorInput" name="color" value="${subj?.color || '#6366f1'}"/>
+        </div>
+        <button type="submit" class="w-full px-4 py-3 gradient-bg text-white rounded-xl font-bold">${t('save')}</button>
+      </form>
+    </div>
+  `);
+}
+
+// ✅ FIXED: تمرير العنصر مباشرة بدل استخدام event global
+function selectSubjectIcon(icon, btn) {
+  console.log('✅ Icon selected:', icon);
+  document.getElementById('iconInput').value = icon;
+  document.querySelectorAll('.icon-opt').forEach(b => b.classList.remove('ring-2', 'ring-indigo-500'));
+  btn.classList.add('ring-2', 'ring-indigo-500');
+}
+
+function selectSubjectColor(color, btn) {
+  console.log('✅ Color selected:', color);
+  document.getElementById('colorInput').value = color;
+  document.querySelectorAll('.color-opt').forEach(b => b.classList.remove('ring-2', 'ring-offset-2', 'dark:ring-offset-slate-900'));
+  btn.classList.add('ring-2', 'ring-offset-2', 'dark:ring-offset-slate-900');
+}
+
+// ✅ FIXED: دالة الحفظ المباشرة مع validation
+function handleSubjectSubmit(e, id) {
+  e.preventDefault();
+  console.log('📝 Submitting subject form...');
+  
+  const form = e.target;
+  const f = new FormData(form);
+  const name = f.get('name')?.trim();
+  const icon = f.get('icon');
+  const color = f.get('color');
+  
+  console.log('📦 Form data:', { name, icon, color });
+  
+  if (!name) {
+    toast(state.user.language === 'ar' ? 'من فضلك اكتب اسم المادة' : 'Please enter subject name', 'error');
+    return;
+  }
+  
+  if (id) {
+    // Edit existing
+    const subj = state.subjects.find(s => s.id === id);
+    if (subj) {
+      subj.name = name;
+      subj.icon = icon || 'book';
+      subj.color = color || '#6366f1';
+      console.log('✅ Updated subject:', subj);
+    }
+  } else {
+    // Add new
+    const newSubject = {
+      id: 's' + Date.now(),
+      name: name,
+      icon: icon || 'book',
+      color: color || '#6366f1',
+      totalHours: 0
+    };
+    state.subjects.push(newSubject);
+    console.log('✅ Added new subject:', newSubject);
+  }
+  
+  save();
+  console.log('💾 State saved. Total subjects:', state.subjects.length);
+  
+  closeModal();
+  render();
+  toast(t('saved'), 'success');
+}
+
+function deleteSubject(id) {
+  if (!confirm(t('confirmDelete'))) return;
+  state.subjects = state.subjects.filter(s => s.id !== id);
+  state.lessons = state.lessons.filter(l => l.subjectId !== id);
+  state.tasks = state.tasks.filter(t => t.subjectId !== id);
+  state.flashcards = state.flashcards.filter(f => f.subjectId !== id);
+  state.sessions = state.sessions.filter(s => s.subjectId !== id);
+  save(); render(); updateUserUI(); toast(t('deleted'), 'info');
+}
+
+// ============================================================================
+// SETTINGS
+// ============================================================================
+function renderSettings() {
+  return `
+    <div class="animate-fade-in max-w-3xl mx-auto space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+          <i data-lucide="user" class="w-5 h-5 text-indigo-500"></i>
+          ${state.user.language === 'ar' ? 'الملف الشخصي' : 'Profile'}
+        </h3>
+        <div class="space-y-4">
+          <div>
+            <label class="text-sm font-medium mb-1 block">${state.user.language === 'ar' ? 'الاسم' : 'Name'}</label>
+            <input id="settingsName" type="text" value="${state.user.name}" maxlength="20" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-0"/>
+          </div>
+          <div>
+            <label class="text-sm font-medium mb-1 block">${t('dailyGoal')}</label>
+            <div class="flex items-center gap-3">
+              <input id="settingsGoal" type="range" min="1" max="12" value="${state.user.dailyGoal}" class="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"/>
+              <span id="settingsGoalValue" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 min-w-[3rem] text-center">${state.user.dailyGoal}h</span>
+            </div>
+          </div>
+          <button id="saveSettingsBtn" class="px-6 py-3 gradient-bg text-white rounded-xl font-medium">${t('save')}</button>
+        </div>
+      </div>
+      
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+          <i data-lucide="database" class="w-5 h-5 text-indigo-500"></i>
+          ${state.user.language === 'ar' ? 'إدارة البيانات' : 'Data Management'}
+        </h3>
+        <div class="space-y-3">
+          <button id="exportBtn" class="w-full px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl font-medium flex items-center gap-2">
+            <i data-lucide="download" class="w-5 h-5"></i>${t('exportData')}
+          </button>
+          <button id="importBtn" class="w-full px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl font-medium flex items-center gap-2">
+            <i data-lucide="upload" class="w-5 h-5"></i>${t('importData')}
+          </button>
+          <button id="clearBtn" class="w-full px-4 py-3 bg-red-100 dark:bg-red-950 text-red-600 rounded-xl font-medium flex items-center gap-2">
+            <i data-lucide="trash-2" class="w-5 h-5"></i>${t('clearData')}
+          </button>
+        </div>
+      </div>
+      
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+          <i data-lucide="info" class="w-5 h-5 text-indigo-500"></i>${t('about')}
+        </h3>
+        <div class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+          <p><strong>StudyFlow Pro</strong></p>
+          <p>${t('version')}: 2.0.0</p>
+          <p>${state.user.language === 'ar' ? 'مخطط دراسة ذكي متقدم مع مميزات احترافية' : 'Advanced smart study planner with professional features'}</p>
+        </div>
+      </div>
+    </div>`;
+}
+
+function initSettingsListeners() {
+  const goalInput = document.getElementById('settingsGoal');
+  const goalValue = document.getElementById('settingsGoalValue');
+  if (goalInput && goalValue) {
+    goalInput.addEventListener('input', () => { goalValue.textContent = goalInput.value + 'h'; });
+  }
+  
+  const saveBtn = document.getElementById('saveSettingsBtn');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', () => {
+      const name = document.getElementById('settingsName').value.trim();
+      const goal = document.getElementById('settingsGoal').value;
+      if (name) {
+        state.user.name = name;
+        state.user.dailyGoal = parseInt(goal);
+        save(); applyLang(); updateUserUI();
+        toast(t('saved'), 'success');
+      }
+    });
+  }
+  
+  const exportBtn = document.getElementById('exportBtn');
+  if (exportBtn) exportBtn.addEventListener('click', exportData);
+  
+  const importBtn = document.getElementById('importBtn');
+  if (importBtn) importBtn.addEventListener('click', importData);
+  
+  const clearBtn = document.getElementById('clearBtn');
+  if (clearBtn) clearBtn.addEventListener('click', clearAllData);
+}
+
+function exportData() {
+  const dataStr = JSON.stringify(state, null, 2);
+  const dataBlob = new Blob([dataStr], { type: 'application/json' });
+  const url = URL.createObjectURL(dataBlob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `studyflow_backup_${getTodayStr()}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+  toast(state.user.language === 'ar' ? 'تم التصدير ✓' : 'Exported ✓', 'success');
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/json';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const data = JSON.parse(event.target.result);
+        state = { ...state, ...data };
+        save(); render(); updateUserUI();
+        toast(state.user.language === 'ar' ? 'تم الاستيراد ✓' : 'Imported ✓', 'success');
+      } catch (err) {
+        toast(state.user.language === 'ar' ? 'خطأ في الاستيراد' : 'Import error', 'error');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function clearAllData() {
+  const msg1 = state.user.language === 'ar' ? '⚠️ هل أنت متأكد؟ هيتم مسح كل البيانات نهائياً!' : '⚠️ Are you sure? All data will be permanently deleted!';
+  if (!confirm(msg1)) return;
+  const msg2 = state.user.language === 'ar' ? 'تأكيد أخير: كل المواد، المهام، الدروس، والجلسات هتتمسح. متأكد؟' : 'Final confirmation: All data will be deleted. Sure?';
+  if (!confirm(msg2)) return;
+  
+  const lang = state.user.language;
+  const theme = state.user.theme;
+  state = {
+    user: { name: '', level: 1, xp: 0, streak: 0, lastActiveDate: null, language: lang, theme: theme, dailyGoal: 3, onboarded: false, createdAt: null },
+    subjects: [], sessions: [], lessons: [], tasks: [], flashcards: [], notes: [], badges: [], activeDays: [], aiMessages: []
+  };
+  localStorage.removeItem(STORAGE_KEY);
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('onboarding').classList.remove('hidden');
+  initOnboarding();
+  toast(state.user.language === 'ar' ? 'تم مسح البيانات ✓' : 'Data cleared ✓', 'info');
+}
+
+// ============================================================================
+// NOTIFICATIONS
+// ============================================================================
+function showNotifications() {
+  const todayStr = getTodayStr();
+  const todayLessons = state.lessons.filter(l => l.start.startsWith(todayStr));
+  const todayTasks = state.tasks.filter(t => t.dueDate === todayStr && !t.completed);
+  const upcomingLessons = state.lessons.filter(l => new Date(l.start) > new Date()).sort((a, b) => new Date(a.start) - new Date(b.start)).slice(0, 5);
+  
+  openModal(`
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-xl font-bold flex items-center gap-2">
+          <i data-lucide="bell" class="w-5 h-5 text-indigo-500"></i>${t('notifications')}
+        </h3>
+        <button onclick="closeModal()" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 max-h-[60vh] overflow-y-auto custom-scrollbar">
+        ${todayLessons.length === 0 && todayTasks.length === 0 && upcomingLessons.length === 0 ? `
+          <div class="text-center py-12">
+            <i data-lucide="bell-off" class="w-16 h-16 mx-auto text-slate-300 mb-3"></i>
+            <p class="text-slate-500">${t('noNotifications')}</p>
+          </div>
+        ` : ''}
+        ${todayLessons.map(l => `
+          <div class="p-3 bg-indigo-50 dark:bg-indigo-950/30 rounded-xl flex items-center gap-3">
+            <div class="w-10 h-10 bg-indigo-500 rounded-lg flex items-center justify-center flex-shrink-0">
+              <i data-lucide="calendar" class="w-5 h-5 text-white"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="font-medium text-sm truncate">${l.title}</p>
+              <p class="text-xs text-slate-500">${new Date(l.start).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})} ${l.location ? '• ' + l.location : ''}</p>
+            </div>
+          </div>
+        `).join('')}
+        ${todayTasks.map(tk => `
+          <div class="p-3 bg-orange-50 dark:bg-orange-950/30 rounded-xl flex items-center gap-3">
+            <div class="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
+              <i data-lucide="check-square" class="w-5 h-5 text-white"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="font-medium text-sm truncate">${tk.title}</p>
+              <p class="text-xs text-slate-500">${t(tk.priority)}</p>
+            </div>
+          </div>
+        `).join('')}
+        ${upcomingLessons.map(l => `
+          <div class="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl flex items-center gap-3">
+            <div class="w-10 h-10 bg-slate-200 dark:bg-slate-700 rounded-lg flex items-center justify-center flex-shrink-0">
+              <i data-lucide="clock" class="w-5 h-5 text-slate-600 dark:text-slate-300"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="font-medium text-sm truncate">${l.title}</p>
+              <p class="text-xs text-slate-500">${new Date(l.start).toLocaleDateString(state.user.language === 'ar' ? 'ar-EG' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' })} • ${new Date(l.start).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</p>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `);
+}
+
+// ============================================================================
+// ONBOARDING
+// ============================================================================
+function initOnboarding() {
+  console.log('✅ Initializing onboarding...');
+  
+  ['langArBtn', 'langEnBtn', 'onbSubmitBtn', 'onbName', 'onbGoal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.replaceWith(el.cloneNode(true));
+  });
+  
+  const langArBtn = document.getElementById('langArBtn');
+  const langEnBtn = document.getElementById('langEnBtn');
+  const submitBtn = document.getElementById('onbSubmitBtn');
+  const nameInput = document.getElementById('onbName');
+  const goalInput = document.getElementById('onbGoal');
+  const goalValue = document.getElementById('onbGoalValue');
+  
+  langArBtn.addEventListener('click', (e) => { e.preventDefault(); setOnbLang('ar'); });
+  langEnBtn.addEventListener('click', (e) => { e.preventDefault(); setOnbLang('en'); });
+  
+  submitBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    console.log('🚀 Submit clicked!');
+    handleOnboardingSubmit();
+  });
+  
+  nameInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); handleOnboardingSubmit(); }
+  });
+  
+  if (goalInput && goalValue) {
+    goalInput.addEventListener('input', () => { goalValue.textContent = goalInput.value + 'h'; });
+  }
+  
+  setTimeout(() => { nameInput.focus(); lucide.createIcons(); }, 100);
+  setOnbLang('ar');
+}
+
+function setOnbLang(lang) {
+  onbLang = lang;
+  const langArBtn = document.getElementById('langArBtn');
+  const langEnBtn = document.getElementById('langEnBtn');
+  
+  if (lang === 'ar') {
+    langArBtn.classList.add('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/30');
+    langArBtn.classList.remove('border-slate-200', 'dark:border-slate-700');
+    langEnBtn.classList.remove('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/30');
+    langEnBtn.classList.add('border-slate-200', 'dark:border-slate-700');
+  } else {
+    langEnBtn.classList.add('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/30');
+    langEnBtn.classList.remove('border-slate-200', 'dark:border-slate-700');
+    langArBtn.classList.remove('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/30');
+    langArBtn.classList.add('border-slate-200', 'dark:border-slate-700');
+  }
+  
+  const texts = {
+    ar: { title: 'أهلاً بيك في StudyFlow 👋', sub: 'خلينا نبدأ رحلتك في التنظيم والدراسة', label: 'إسمك إيه؟', langLabel: 'اختار اللغة', goalLabel: 'هدفك اليومي (بالساعات)', btn: 'يلا نبدأ 🚀' },
+    en: { title: 'Welcome to StudyFlow 👋', sub: "Let's start your study journey", label: 'What is your name?', langLabel: 'Choose language', goalLabel: 'Your daily goal (hours)', btn: "Let's go 🚀" }
+  };
+  
+  const text = texts[lang];
+  document.getElementById('onbTitle').textContent = text.title;
+  document.getElementById('onbSub').textContent = text.sub;
+  document.getElementById('onbLabel').textContent = text.label;
+  document.getElementById('onbLangLabel').textContent = text.langLabel;
+  document.getElementById('onbGoalLabel').textContent = text.goalLabel;
+  document.getElementById('onbBtn').textContent = text.btn;
+}
+
+function handleOnboardingSubmit() {
+  console.log('📝 Handling submit...');
+  const nameInput = document.getElementById('onbName');
+  const goalInput = document.getElementById('onbGoal');
+  const errorEl = document.getElementById('onbError');
+  const name = nameInput.value.trim();
+  
+  if (!name) {
+    errorEl.textContent = onbLang === 'ar' ? 'من فضلك اكتب اسمك الأول!' : 'Please enter your name first!';
+    errorEl.classList.remove('hidden');
+    nameInput.classList.add('border-red-500', 'shake');
+    setTimeout(() => nameInput.classList.remove('shake'), 400);
+    nameInput.focus();
+    return;
+  }
+  
+  errorEl.classList.add('hidden');
+  nameInput.classList.remove('border-red-500');
+  
+  state.user.name = name;
+  state.user.language = onbLang;
+  state.user.dailyGoal = parseInt(goalInput.value) || 3;
+  state.user.onboarded = true;
+  state.user.createdAt = new Date().toISOString();
+  
+  save();
+  
+  document.getElementById('onboarding').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  
+  applyTheme();
+  applyLang();
+  updateUserUI();
+  render();
+  trackDailyUsage();
+  
+  toast((onbLang === 'ar' ? `أهلاً ${name}! 🎉` : `Welcome ${name}! 🎉`), 'success');
+}
+
+// ============================================================================
+// INITIALIZATION
+// ============================================================================
+console.log('🚀 Starting StudyFlow Pro v2...');
+
+const hasData = load();
+console.log('📦 Data loaded:', hasData);
+
+document.getElementById('menuBtn').addEventListener('click', toggleSidebar);
+document.getElementById('langToggleBtn').addEventListener('click', toggleLang);
+document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+document.getElementById('notifBtn').addEventListener('click', showNotifications);
+document.getElementById('sidebarOverlay').addEventListener('click', closeSidebar);
+
+document.getElementById('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+window.addEventListener('beforeunload', () => { cleanupTimer(); save(); });
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.ctrlKey || e.metaKey) {
+    const shortcuts = { '1': 'dashboard', '2': 'timer', '3': 'schedule', '4': 'tasks', '5': 'analytics' };
+    if (shortcuts[e.key]) { e.preventDefault(); switchView(shortcuts[e.key]); }
+  }
+  if (e.key === ' ' && currentView === 'timer') { e.preventDefault(); toggleTimer(); }
+});
+
+if (hasData && state.user.onboarded) {
+  console.log('✅ User already onboarded');
+  document.getElementById('onboarding').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  applyTheme(); applyLang(); updateUserUI(); render(); trackDailyUsage();
+} else {
+  console.log('🆕 New user, showing onboarding');
+  initOnboarding();
+}
+
+console.log('✅ StudyFlow Pro v2 initialized!');
+console.log('💡 Keyboard shortcuts: Ctrl+1-5, Space (timer), ESC (close modal)');
+</script>
+</body>
+</html>
